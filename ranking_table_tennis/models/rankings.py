@@ -143,10 +143,15 @@ class Rankings:
         self.ranking_df.date = pd.to_datetime(self.ranking_df.date)
         self.ranking_df = self.ranking_df.astype({"rating": "float"})  # Force rating to be float
 
-    def initialize_new_ranking(self, new_tid: str, prev_tid: str) -> None:
+    def initialize_new_ranking(
+        self, new_tid: str, prev_tid: str, tournaments: "Tournaments"
+    ) -> None:
         entries_indexes = self.ranking_df.tid == prev_tid
         new_ranking = self.ranking_df.loc[entries_indexes].copy()
         new_ranking.loc[:, "tid"] = new_tid
+        new_tournament = tournaments[new_tid].iloc[0]
+        for metadata_col in ["tournament_name", "date", "location"]:
+            new_ranking[metadata_col] = new_tournament[metadata_col]
         new_ranking.loc[:, self.points_cat_columns() + self.cum_points_cat_columns()] = 0.0
         new_ranking.loc[:, self.participations_cat_columns()] = 0.0
         new_ranking.loc[:, self.cum_tids_cat_columns()] = ""

@@ -64,6 +64,31 @@ def test_compute_best_rounds():
     assert best_rounds.equals(expected_output)
 
 
+def test_initialize_new_ranking_sets_tournament_metadata():
+    ConfigManager().set_current_config(date="220101")
+    dict_tour_entry = {
+        "sheet_name": "nada",
+        "tournament_name": "Torneo 01",
+        "date": "2022 02 27",
+        "location": "Santa Fe",
+        "player_a": "Star, Ringo",
+        "player_b": "Lennon, John",
+        "sets_a": 3,
+        "sets_b": 0,
+        "round": "octavos",
+        "category": "segunda",
+    }
+    tournaments = models.Tournaments(pd.DataFrame(dict_tour_entry, index=[0]))
+    rankings = models.Rankings(pd.DataFrame({"tid": "S2022T00", "pid": [100], "active": True}))
+
+    rankings.initialize_new_ranking("S2022T01", "S2022T00", tournaments)
+
+    new_entry = rankings["S2022T01", 100]
+    assert new_entry.tournament_name == "Torneo 01"
+    assert new_entry.date == pd.Timestamp("2022-02-27")
+    assert new_entry.location == "Santa Fe"
+
+
 def test_merge_preserve_left_index():
     df1 = pd.DataFrame({"A": [1, 2, 3], "B": [4, 5, 6]}, index=[0, 1, 2])
     df2 = pd.DataFrame({"C": [7, 8, 9], "B": [5, 6, 22]}, index=[10, 11, 12])

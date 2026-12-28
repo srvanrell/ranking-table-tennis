@@ -42,7 +42,7 @@ def main(config_initial_date="220101") -> int:
         prev_tid = tids[tids.index(tid) - 1]
 
         # Previous ranking data will be the default for the new ranking
-        rankings.initialize_new_ranking(tid, prev_tid)
+        rankings.initialize_new_ranking(tid, prev_tid, tournaments)
 
         # Create list of players that partipate in the tournament
         pid_participation_list = tournaments.get_players_pids(tid)
