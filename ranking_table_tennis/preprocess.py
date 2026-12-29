@@ -89,7 +89,7 @@ def main(offline=True, assume_yes=False, config_initial_date="220101"):
                     text_to_show = f"\nEnter the initial rating points for {name}"
                     text_to_show += " (category will be auto-assigned):\n"
                     initial_rating = int(input(text_to_show))
-                    rankings.add_new_entry(initial_tid, pid, initial_rating)
+                    rankings.add_new_entry(initial_tid, pid, initial_rating, added_tid=tid)
                     # Save a temp ranking of the player to resume preprocessing, if necessary
                     ranking_temp.add_entry(rankings[initial_tid, pid])
                 else:

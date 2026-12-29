@@ -56,16 +56,18 @@ def load_initial_ranking_sheet() -> models.Rankings:
         "> Reading '%s' @ '%s'", cfg.sheetname.initial_ranking, cfg.io.xlsx.tournaments_filename
     )
 
+    labels = cfg.labels
     columns_translations = {
-        cfg.labels.tid: "tid",
-        cfg.labels.Tournament_name: "tournament_name",
-        cfg.labels.Date: "date",
-        cfg.labels.Location: "location",
-        cfg.labels.pid: "pid",
-        cfg.labels.Player: "name",
-        cfg.labels.Rating: "rating",
-        cfg.labels.Category: "category",
-        cfg.labels.Active_Player: "active",
+        labels.tid: "tid",
+        labels.Added_tid: "added_tid",
+        labels.Tournament_name: "tournament_name",
+        labels.Date: "date",
+        labels.Location: "location",
+        labels.pid: "pid",
+        labels.Player: "name",
+        labels.Rating: "rating",
+        labels.Category: "category",
+        labels.Active_Player: "active",
     }
 
     initial_ranking_df.rename(columns=columns_translations, inplace=True)
@@ -140,7 +142,8 @@ def save_ranking_sheet(
     upload: bool = False,
 ) -> None:
     cfg = ConfigManager().current_config
-    if tid == cfg.initial_metadata.initial_tid:
+    is_initial = tid == cfg.initial_metadata.initial_tid
+    if is_initial:
         sheet_name = cfg.sheetname.initial_ranking
         xlsx_filename = cfg.io.data_folder + cfg.io.xlsx.tournaments_filename
     else:
@@ -160,8 +163,9 @@ def save_ranking_sheet(
     sorted_rankings_df = sorted_rankings_df.round({"rating": 0}).astype({"rating": "int"})
 
     with _get_writer(xlsx_filename, sheet_name) as writer:
+        labels = cfg.labels
         headers = [
-            cfg.labels[key]
+            labels[key]
             for key in [
                 "tid",
                 "Tournament_name",
@@ -185,6 +189,9 @@ def save_ranking_sheet(
             "category",
             "active",
         ]
+        if is_initial and "added_tid" in sorted_rankings_df:
+            columns.append("added_tid")
+            headers.append(labels.Added_tid)
         sorted_rankings_df.to_excel(
             writer, sheet_name=sheet_name, index=False, header=headers, columns=columns
         )
@@ -210,7 +217,7 @@ def save_raw_ranking(rankings: models.Rankings, players: models.Players, tid: st
     # Format data and columns to write into the file
     this_ranking_df = this_ranking_df.merge(players.players_df.loc[:, ["name"]], on="pid")
     this_ranking_df = this_ranking_df.round({"rating": 0}).astype({"rating": "int"})
-    this_ranking_df.to_excel(xlsx_filename)
+    this_ranking_df.drop(columns="added_tid", errors="ignore").to_excel(xlsx_filename)
 
 
 def _get_writer(xlsx_filename: str, sheet_name: str) -> pd.ExcelWriter:

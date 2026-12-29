@@ -1,5 +1,6 @@
 labels:
   tid: ID Torneo
+  Added_tid: ID Torneo de Alta
   pid: ID Jugador
   Player: Jugador
   Association: Afiliación
