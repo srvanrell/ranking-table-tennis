@@ -58,6 +58,8 @@ The commands must be run in a bash terminal. Use `uv run ...` if you have instal
 
    The scripts will read the Tournament spreadsheet and will ask for missing information of new players (city, affiliation, initial rating points, and category).
    This information will be saved in the Players and Initial Ranking sheets.
+   The Initial Ranking sheet records the tournament ID when each new entry is added
+   (`ID Torneo de Alta`). Existing entries without a recorded ID are left blank.
 
 3. Run `rtt compute`.
 

@@ -63,7 +63,7 @@ def main(config_initial_date="220101", download=True):
             # Category will be asigned
             if rankings[initial_tid, pid] is None:
                 unknown_player_should_update = True
-                rankings.add_new_entry(initial_tid, pid)
+                rankings.add_new_entry(initial_tid, pid, added_tid=tid)
                 logger.info(
                     f"Initial rating to be revised"
                     f"\n{rankings[initial_tid, pid][['tid', 'pid', 'rating', 'category']]}\n"

@@ -28,6 +28,8 @@ class Rankings:
             + self.participations_cat_columns()
         )
         all_columns += self.cum_tids_cat_columns()
+        if ranking_df is not None and "added_tid" in ranking_df:
+            all_columns.append("added_tid")
         self.ranking_df = pd.DataFrame(ranking_df, columns=all_columns)
         self.rating_details_df = pd.DataFrame()
         self.championship_details_df = pd.DataFrame()
@@ -94,6 +96,7 @@ class Rankings:
         initial_rating: float = -1000.0,
         active: bool = False,
         initial_category: str = "",
+        added_tid: str | None = None,
     ) -> None:
         new_entry = pd.DataFrame(
             {
@@ -105,6 +108,8 @@ class Rankings:
             },
             index=[-1],
         )
+        if added_tid is not None:
+            new_entry["added_tid"] = added_tid
         self.ranking_df = pd.concat([self.ranking_df, new_entry], ignore_index=True, axis="index")
         self.verify_and_normalize()
         self.update_categories(tid)
